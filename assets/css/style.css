@@ -590,3 +590,129 @@ body {
     border-color: #dc2626;
     color: #ffffff;
 }
+
+
+.badge-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+/* Reports & Printable Layout */
+.report-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.report-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.report-tab {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.report-tab:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.report-tab.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.report-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.filter-field {
+    flex: 1 1 180px;
+    min-width: 150px;
+}
+
+.filter-field label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.print-only-header {
+    display: none;
+}
+
+@media print {
+    body {
+        background-color: #ffffff;
+        color: #000000;
+    }
+
+    .site-header,
+    .site-footer,
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only-header {
+        display: block;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #000000;
+    }
+
+    .print-only-header h1 {
+        font-size: 1.35rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .print-only-header p {
+        font-size: 0.85rem;
+        color: #333333;
+    }
+
+    .main-content {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 1rem;
+    }
+
+    .stat-card,
+    .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 0.45rem 0.5rem;
+        font-size: 0.8rem;
+    }
+}

@@ -328,7 +328,7 @@ $all_plans    = $membership_model->getAllPlans();
                                             <?php endif; ?>
                                         </td>
                                         <td>
-                                            <span class="badge <?php echo $member_row['status_name'] === 'Active' ? 'badge-success' : 'badge-danger'; ?>">
+                                            <span class="badge <?php echo $member_row['status_name'] === 'Active' ? 'badge-success' : ($member_row['status_name'] === 'Suspended' ? 'badge-warning' : 'badge-danger'); ?>">
                                                 <?php echo escape($member_row['status_name']); ?>
                                             </span>
                                         </td>

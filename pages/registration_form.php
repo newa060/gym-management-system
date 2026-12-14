@@ -146,7 +146,15 @@ $recent_registrations = $registration_model->getAll();
                                             <small class="text-muted"><?php echo escape(substr($reg_row['start_time'], 0, 5)); ?></small>
                                         </td>
                                         <td>
-                                            <span class="badge badge-success"><?php echo escape($reg_row['attendance_status']); ?></span>
+                                            <?php
+                                                $att_badge = 'badge-info';
+                                                if ($reg_row['attendance_status'] === 'Attended') {
+                                                    $att_badge = 'badge-success';
+                                                } elseif ($reg_row['attendance_status'] === 'Absent') {
+                                                    $att_badge = 'badge-danger';
+                                                }
+                                            ?>
+                                            <span class="badge <?php echo $att_badge; ?>"><?php echo escape($reg_row['attendance_status']); ?></span>
                                         </td>
                                         <td class="table-actions">
                                             <a href="<?php echo escape(BASE_URL); ?>/pages/registration_form.php?action=cancel&amp;id=<?php echo escape($reg_row['id']); ?>" 

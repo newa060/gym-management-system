@@ -27,17 +27,7 @@ class Registration {
      * @return array List of registration records.
      */
     public function getAll() {
-        $sql_query = "
-            SELECT r.*, 
-                   m.first_name, m.last_name, m.email AS member_email,
-                   c.class_name, c.class_date, c.start_time, c.room,
-                   i.full_name AS instructor_name
-            FROM registrations r
-            JOIN members m ON r.member_id = m.id
-            JOIN classes c ON r.class_id = c.id
-            JOIN instructors i ON c.instructor_id = i.id
-            ORDER BY r.registered_at DESC
-        ";
+        $sql_query = "SELECT * FROM v_registration_details ORDER BY registered_at DESC";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute();
         return $statement->fetchAll();
@@ -50,16 +40,7 @@ class Registration {
      * @return array|false Registration record or false if not found.
      */
     public function getById($id) {
-        $sql_query = "
-            SELECT r.*, 
-                   m.first_name, m.last_name, 
-                   c.class_name, c.class_date, c.start_time
-            FROM registrations r
-            JOIN members m ON r.member_id = m.id
-            JOIN classes c ON r.class_id = c.id
-            WHERE r.id = :id
-            LIMIT 1
-        ";
+        $sql_query = "SELECT * FROM v_registration_details WHERE id = :id LIMIT 1";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute([':id' => (int)$id]);
         return $statement->fetch();

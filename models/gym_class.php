@@ -27,16 +27,7 @@ class GymClass {
      * @return array List of class records with seat calculations.
      */
     public function getAll() {
-        $sql_query = "
-            SELECT c.*, i.full_name AS instructor_name, i.email AS instructor_email,
-                   COUNT(r.id) AS registered_count,
-                   (c.capacity - COUNT(r.id)) AS seats_remaining
-            FROM classes c
-            JOIN instructors i ON c.instructor_id = i.id
-            LEFT JOIN registrations r ON c.id = r.class_id
-            GROUP BY c.id
-            ORDER BY c.class_date ASC, c.start_time ASC
-        ";
+        $sql_query = "SELECT * FROM v_class_availability ORDER BY class_date ASC, start_time ASC";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute();
         return $statement->fetchAll();
@@ -49,17 +40,7 @@ class GymClass {
      * @return array|false Class data or false if not found.
      */
     public function getById($id) {
-        $sql_query = "
-            SELECT c.*, i.full_name AS instructor_name,
-                   COUNT(r.id) AS registered_count,
-                   (c.capacity - COUNT(r.id)) AS seats_remaining
-            FROM classes c
-            JOIN instructors i ON c.instructor_id = i.id
-            LEFT JOIN registrations r ON c.id = r.class_id
-            WHERE c.id = :id
-            GROUP BY c.id
-            LIMIT 1
-        ";
+        $sql_query = "SELECT * FROM v_class_availability WHERE id = :id LIMIT 1";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute([':id' => (int)$id]);
         return $statement->fetch();
@@ -136,17 +117,7 @@ class GymClass {
      * @return array List of today's classes with seat availability.
      */
     public function getTodayClasses() {
-        $sql_query = "
-            SELECT c.*, i.full_name AS instructor_name,
-                   COUNT(r.id) AS registered_count,
-                   (c.capacity - COUNT(r.id)) AS seats_remaining
-            FROM classes c
-            JOIN instructors i ON c.instructor_id = i.id
-            LEFT JOIN registrations r ON c.id = r.class_id
-            WHERE c.class_date = CURDATE()
-            GROUP BY c.id
-            ORDER BY c.start_time ASC
-        ";
+        $sql_query = "SELECT * FROM v_class_availability WHERE class_date = CURDATE() ORDER BY start_time ASC";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute();
         return $statement->fetchAll();
@@ -160,15 +131,9 @@ class GymClass {
      */
     public function getWeeklySchedule($start_date = null) {
         $sql_query = "
-            SELECT c.*, i.full_name AS instructor_name,
-                   COUNT(r.id) AS registered_count,
-                   (c.capacity - COUNT(r.id)) AS seats_remaining
-            FROM classes c
-            JOIN instructors i ON c.instructor_id = i.id
-            LEFT JOIN registrations r ON c.id = r.class_id
-            WHERE YEARWEEK(c.class_date, 1) = YEARWEEK(IFNULL(:start_date, CURDATE()), 1)
-            GROUP BY c.id
-            ORDER BY c.class_date ASC, c.start_time ASC
+            SELECT * FROM v_class_availability
+            WHERE YEARWEEK(class_date, 1) = YEARWEEK(IFNULL(:start_date, CURDATE()), 1)
+            ORDER BY class_date ASC, start_time ASC
         ";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute([':start_date' => $start_date]);

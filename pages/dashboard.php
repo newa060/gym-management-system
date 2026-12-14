@@ -26,9 +26,14 @@ $today_classes = $class_model->getTodayClasses();
 $gym_title = 'Apex Fitness Club';
 ?>
 
-<div class="dashboard-header">
-    <h1>Welcome to <?php echo escape($gym_title); ?></h1>
-    <p class="subtitle">Overview and daily activity tracker</p>
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1>Welcome to <?php echo escape($gym_title); ?></h1>
+        <p class="subtitle">Overview and daily activity tracker</p>
+    </div>
+    <div>
+        <a href="<?php echo escape(BASE_URL); ?>/pages/reports.php" class="btn btn-primary">View Printable Reports</a>
+    </div>
 </div>
 
 <div class="stats-grid">

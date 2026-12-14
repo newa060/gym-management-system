@@ -28,34 +28,15 @@ class Member {
      * @return array List of member records.
      */
     public function getAll($search_keyword = null) {
-        $base_sql = "
-            SELECT m.*, s.status_name,
-                   p.plan_name,
-                   ms.start_date AS membership_start,
-                   ms.end_date AS membership_end,
-                   ms.status AS membership_status,
-                   DATEDIFF(ms.end_date, CURDATE()) AS days_remaining
-            FROM members m
-            JOIN member_statuses s ON m.status_id = s.id
-            LEFT JOIN (
-                SELECT m1.*
-                FROM memberships m1
-                INNER JOIN (
-                    SELECT member_id, MAX(id) AS max_id
-                    FROM memberships
-                    GROUP BY member_id
-                ) m2 ON m1.id = m2.max_id
-            ) ms ON m.id = ms.member_id
-            LEFT JOIN membership_plans p ON ms.plan_id = p.id
-        ";
+        $base_sql = "SELECT * FROM v_member_overview";
 
         if (!empty($search_keyword)) {
             $sql_query = $base_sql . "
-                WHERE m.first_name LIKE :keyword1 
-                   OR m.last_name LIKE :keyword2 
-                   OR m.email LIKE :keyword3 
-                   OR m.phone LIKE :keyword4
-                ORDER BY m.id DESC
+                WHERE first_name LIKE :keyword1 
+                   OR last_name LIKE :keyword2 
+                   OR email LIKE :keyword3 
+                   OR phone LIKE :keyword4
+                ORDER BY id DESC
             ";
             $statement = $this->db_connection->prepare($sql_query);
             $search_param = '%' . $search_keyword . '%';
@@ -68,7 +49,7 @@ class Member {
             return $statement->fetchAll();
         }
 
-        $sql_query = $base_sql . " ORDER BY m.id DESC";
+        $sql_query = $base_sql . " ORDER BY id DESC";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute();
         return $statement->fetchAll();
@@ -81,13 +62,7 @@ class Member {
      * @return array|false Member data or false if not found.
      */
     public function getById($id) {
-        $sql_query = "
-            SELECT m.*, s.status_name 
-            FROM members m
-            JOIN member_statuses s ON m.status_id = s.id
-            WHERE m.id = :id
-            LIMIT 1
-        ";
+        $sql_query = "SELECT * FROM v_member_overview WHERE id = :id LIMIT 1";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute([':id' => (int)$id]);
         return $statement->fetch();
@@ -167,12 +142,7 @@ class Member {
      * @return int Number of active members.
      */
     public function getActiveCount() {
-        $sql_query = "
-            SELECT COUNT(*) AS total 
-            FROM members m
-            JOIN member_statuses s ON m.status_id = s.id
-            WHERE s.status_name = 'Active'
-        ";
+        $sql_query = "SELECT COUNT(*) AS total FROM v_member_overview WHERE status_name = 'Active'";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute();
         $row = $statement->fetch();

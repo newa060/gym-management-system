@@ -34,6 +34,7 @@ $current_page_title = isset($page_title) ? $page_title : 'Gym Management System'
                     <li><a href="<?php echo escape(BASE_URL); ?>/pages/plans.php">Membership Plans</a></li>
                     <li><a href="<?php echo escape(BASE_URL); ?>/pages/schedule.php">Class Schedule</a></li>
                     <li><a href="<?php echo escape(BASE_URL); ?>/pages/registration_form.php">Class Registration</a></li>
+                    <li><a href="<?php echo escape(BASE_URL); ?>/pages/reports.php">Reports</a></li>
                 </ul>
             </nav>
             <div class="header-user-actions">

@@ -27,13 +27,7 @@ class Membership {
      * @return array List of memberships.
      */
     public function getAll() {
-        $sql_query = "
-            SELECT ms.*, m.first_name, m.last_name, p.plan_name, p.duration_days, p.price
-            FROM memberships ms
-            JOIN members m ON ms.member_id = m.id
-            JOIN membership_plans p ON ms.plan_id = p.id
-            ORDER BY ms.end_date DESC
-        ";
+        $sql_query = "SELECT * FROM v_membership_history ORDER BY end_date DESC";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute();
         return $statement->fetchAll();
@@ -46,14 +40,7 @@ class Membership {
      * @return array|false Membership record or false if not found.
      */
     public function getById($id) {
-        $sql_query = "
-            SELECT ms.*, m.first_name, m.last_name, p.plan_name 
-            FROM memberships ms
-            JOIN members m ON ms.member_id = m.id
-            JOIN membership_plans p ON ms.plan_id = p.id
-            WHERE ms.id = :id
-            LIMIT 1
-        ";
+        $sql_query = "SELECT * FROM v_membership_history WHERE id = :id LIMIT 1";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->execute([':id' => (int)$id]);
         return $statement->fetch();
@@ -128,17 +115,13 @@ class Membership {
      * @return array List of memberships expiring soon.
      */
     public function getExpiringSoon($days_threshold = 7) {
-        // Query memberships ending between today and the specified window
+        // Query memberships ending between today and the specified window via v_membership_history view
         $sql_query = "
-            SELECT ms.*, m.first_name, m.last_name, m.email, m.phone, p.plan_name,
-                   DATEDIFF(ms.end_date, CURDATE()) AS days_remaining
-            FROM memberships ms
-            JOIN members m ON ms.member_id = m.id
-            JOIN membership_plans p ON ms.plan_id = p.id
-            WHERE ms.status = 'Active'
-              AND ms.end_date >= CURDATE()
-              AND ms.end_date <= DATE_ADD(CURDATE(), INTERVAL :days DAY)
-            ORDER BY ms.end_date ASC
+            SELECT * FROM v_membership_history
+            WHERE status = 'Active'
+              AND end_date >= CURDATE()
+              AND end_date <= DATE_ADD(CURDATE(), INTERVAL :days DAY)
+            ORDER BY end_date ASC
         ";
         $statement = $this->db_connection->prepare($sql_query);
         $statement->bindValue(':days', (int)$days_threshold, PDO::PARAM_INT);
